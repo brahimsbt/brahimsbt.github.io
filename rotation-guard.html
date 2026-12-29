@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rotation Guard, by Brahim Sabity</title>
+    <meta name="description" content="Predict late aircraft and find the swaps that stop the delay.">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <a href="index.html">Brahim Sabity</a>
+        <a href="index.html#contact">Contact</a>
+    </header>
+    <main>
+        <h1>Rotation Guard</h1>
+        <p class="lead">With ten aircraft swaps a day, which ones save the most
+            delay?</p>
+        <h2>The problem</h2>
+        <p>An aircraft flies several times a day. When it lands late, its next
+            flight often leaves late too. In US airline reports, late aircraft are
+            the first cause of delay: 40% of delay minutes from November 2025 to
+            October 2026.</p>
+        <h2>The solution</h2>
+        <p>Two hours before each departure, a model predicts the delay. The tool
+            then looks for two aircraft at the same airport that could exchange
+            their flights, and picks at most ten swaps a day.</p>
+
+        <h2>The results</h2>
+        <p>I replayed 61 days that the model never saw, in September and October
+            2026, for Southwest.</p>
+        <div class="scroll">
+            <table>
+                <tr><th>Strategy</th><th>Simulated minutes saved per day</th></tr>
+                <tr><td>Ten random swaps</td><td>-177</td></tr>
+                <tr><td>Simple rule</td><td>261</td></tr>
+                <tr class="main-row"><td>Rotation Guard</td><td>309</td></tr>
+                <tr><td>Perfect information</td><td>577</td></tr>
+            </table>
+        </div>
+        <p>It beat the simple rule on 42 of 61 days. This is about 6% of the
+            simulated delay of these aircraft.</p>
+        <figure>
+            <img src="images/power-bi.png" alt="Power BI page with the results of each strategy">
+            <figcaption>The results page of the Power BI report.</figcaption>
+        </figure>
+
+        <h2>How it works</h2>
+        <ol>
+            <li>Python downloads and checks 7 million public flights.</li>
+            <li>dbt and DuckDB rebuild the route of each aircraft, in UTC.</li>
+            <li>LightGBM predicts the delay with only what is known two hours before.</li>
+            <li>A simulator follows the delay from flight to flight.</li>
+            <li>OR-Tools chooses the best swaps, one per aircraft.</li>
+        </ol>
+
+        <h2>The limits</h2>
+        <ul>
+            <li>Nobody really made these swaps. The gain comes from a simulator,
+                and I publish its error.</li>
+            <li>The tool does not know seats, crews, night maintenance or future
+                weather.</li>
+            <li>Public data shows the aircraft that really flew, so swaps already
+                made by the airline are invisible.</li>
+        </ul>
+    </main>
+    <footer>Data: US Bureau of Transportation Statistics. I used an AI assistant
+        to learn, to prepare code and to review it.</footer>
+</body>
+</html>
